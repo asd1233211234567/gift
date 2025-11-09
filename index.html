@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一个小礼物</title>
+    <script src="./js/easeljs.min.js"></script>
+    <script src="./js/tweenjs.min.js"></script>
+    <script src="./js/flower.js"></script>
+    <style>
+        body {
+            background-color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden; /* 隐藏滚动条 */
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1; /* 确保文字在花朵上层 */
+        }
+        .container p {
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        #mycanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0; /* 将 canvas 置于底层 */
+        }
+    </style>
+</head>
+<body onload="start()">
+    <canvas id="mycanvas"></canvas>
+    <div class="container">
+        <p>愿你眼里的星星，永远亮晶晶。</p>
+        <p>过去或许总有遗憾，但未来依旧可期。</p>
+        <p>别忘了，你也是自己的月亮。</p>
+        <p>慢慢来，你会发现，一切都是最好的安排。</p>
+        <p>愿你被世界温柔以待，心中常有暖阳。</p>
+        <p>今天也要开心呀！</p>
+        <p>每天都是新的一天，充满希望。</p>
+        <p>做自己的光，无需太亮，足以燎原。</p>
+        <p>心怀浪漫宇宙，也珍惜人间日常。</p>
+        <p>生活明朗，万物可爱。</p>
+        <p>你逆光而来，配得上这世间所有的好。</p>
+        <p>山河远阔，人间烟火。</p>
+        <p>愿你眼里的星星，永远亮晶晶。</p>
+        <p>祝你，不止今天，永远快乐。</p>
+        <p>愿你所到之处，皆是阳光。</p>
+    </div>
+    <script>
+        var canvas, stage;
+
+        function start() {
+            canvas = document.getElementById("mycanvas");
+            stage = new createjs.Stage(canvas);
+
+            window.addEventListener('resize', resizeCanvas, false);
+
+            createjs.Ticker.timingMode = createjs.Ticker.RAF;
+            createjs.Ticker.addEventListener("tick", tick);
+
+            resizeCanvas(); // Initial setup
+            animateSentences();
+        }
+
+        function animateSentences() {
+            const sentences = document.querySelectorAll('.container p');
+            let currentIndex = 0;
+
+            function showNextSentence() {
+                const sentence = sentences[currentIndex];
+
+                // 随机位置
+                const x = Math.random() * (window.innerWidth - sentence.clientWidth);
+                const y = Math.random() * (window.innerHeight - sentence.clientHeight);
+                sentence.style.left = `${x}px`;
+                sentence.style.top = `${y}px`;
+
+                // 动画
+                sentence.style.opacity = 1;
+                setTimeout(() => {
+                    sentence.style.opacity = 0;
+                    currentIndex = (currentIndex + 1) % sentences.length;
+                    setTimeout(showNextSentence, 2000); // 消失后2秒显示下一个
+                }, 4000); // 显示4秒
+            }
+
+            showNextSentence();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            // Clear stage and redraw flowers
+            stage.removeAllChildren();
+            createFlowers();
+        }
+
+        function createFlowers() {
+            const numFlowers = 15;
+            for (let i = 0; i < numFlowers; i++) {
+                // 随机大小、颜色和位置
+                const size = Math.random() * 30 + 20;
+                const color = createjs.Graphics.getRGB(Math.random() * 0xFFFFFF, 0.7);
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+
+                const flower = new FlowerRnd(stage, x, y, size, color);
+                flower.draw();
+
+                // 添加动画
+                const duration = Math.random() * 3000 + 2000;
+                createjs.Tween.get(flower.container, { loop: true })
+                    .to({ alpha: 0.1, scaleX: 0.8, scaleY: 0.8 }, duration, createjs.Ease.sineInOut)
+                    .to({ alpha: 1, scaleX: 1, scaleY: 1 }, duration, createjs.Ease.sineInOut);
+            }
+        }
+
+        function tick(event) {
+            stage.update(event);
+        }
+    </script>
+</body>
+</html>
